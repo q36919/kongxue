@@ -1,10 +1,12 @@
 const $=s=>document.querySelector(s),el=(t,p,v)=>{let x=document.createElement(t);p.append(x);x.textContent=v;return x},link=(p,n,u)=>{let a=el('a',p,n);a.href=u;return a}
 const nav=$('nav'),dlg=$('dialog'),q=$('input'),res=$('#results')
 link(nav,'总目录及使用说明','index.html')
-for(let g of ['概览','导航',...new Set(docs.map(d=>d[2]).filter(g=>!['概览','导航'].includes(g)).sort())]){
-let items=docs.filter(d=>d[2]==g&&d[1]!='index.html'),group=el('details',nav,'')
+const section=g=>['概览','导航'].includes(g)?'导航概览':g
+const order=['导航概览','人物/核心人物','人物/其他人物','事件与热梗']
+for(let g of new Set([...order,...docs.map(d=>section(d[2])).sort()])){
+let items=docs.filter(d=>section(d[2])===g&&d[1]!='index.html'),group=el('details',nav,'')
 el('summary',group,g.replace('/',' · ')+'　'+items.length)
-group.open=['概览','导航'].includes(g)
+group.open=g==='导航概览'
 for(let [n,u] of items){let a=link(group,n,u);if(location.pathname.endsWith('/'+u)){group.open=true;a.className='active'}}
 }
 if($('.active'))nav.scrollTop=Math.max(0,$('.active').offsetTop-180)
@@ -25,3 +27,4 @@ let a=link(res,n,u);el('small',a,g);if(pos>=0)el('div',a,full[i].slice(Math.max(
 $('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js'}search()}
 q.oninput=search
 document.onkeydown=e=>{if(e.key=='/'&&!dlg.open){e.preventDefault();$('#open').click()}}
+
