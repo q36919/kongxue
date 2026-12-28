@@ -1,4 +1,7 @@
-const $=s=>document.querySelector(s),el=(t,p,v)=>{let x=document.createElement(t);p.append(x);x.textContent=v;return x},link=(p,n,u)=>{let a=el('a',p,n);a.href=u;return a}
+const homeURL='index.html?v=0.4.1'
+for(const a of document.querySelectorAll('a[href="index.html"],a[href^="index.html#"]')) a.href=homeURL+a.hash
+if(location.protocol.startsWith('http') && !document.querySelector('.logo i') && location.pathname.endsWith('/index.html') && !location.search) location.replace(homeURL+location.hash)
+const $=s=>document.querySelector(s),el=(t,p,v)=>{let x=document.createElement(t);p.append(x);x.textContent=v;return x},link=(p,n,u)=>{let a=el('a',p,n);a.href=u==='index.html'?homeURL:u;return a}
 const nav=$('nav'),dlg=$('dialog'),q=$('input'),res=$('#results')
 link(nav,'总目录及使用说明','index.html')
 const section=g=>['概览','导航'].includes(g)?'导航概览':g
@@ -26,7 +29,7 @@ el('small',res,hits.length+' 篇匹配'+(window.full?'':' · 正在加载正文'
 for(let {n,u,g,i,pos} of hits.sort((a,b)=>a.rank-b.rank)){
 let a=link(res,n,u);el('small',a,g);if(pos>=0)el('div',a,full[i].slice(Math.max(0,pos-24),pos+55))}
 }
-$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js'}search()}
+$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js?v=0.4.1'}search()}
 q.oninput=search
 document.onkeydown=e=>{if(e.key=='/'&&!dlg.open){e.preventDefault();$('#open').click()}}
 
