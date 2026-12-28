@@ -1,4 +1,4 @@
-const homeURL='index.html?v=0.4.1'
+const homeURL='index.html?v=0.4.2'
 for(const a of document.querySelectorAll('a[href="index.html"],a[href^="index.html#"]')) a.href=homeURL+a.hash
 if(location.protocol.startsWith('http') && !document.querySelector('.logo i') && location.pathname.endsWith('/index.html') && !location.search) location.replace(homeURL+location.hash)
 const $=s=>document.querySelector(s),el=(t,p,v)=>{let x=document.createElement(t);p.append(x);x.textContent=v;return x},link=(p,n,u)=>{let a=el('a',p,n);a.href=u==='index.html'?homeURL:u;return a}
@@ -16,6 +16,7 @@ for(let [n,u] of items){let a=link(group,n,u);if(location.pathname.endsWith('/'+
 }
 if($('.active'))nav.scrollTop=Math.max(0,$('.active').offsetTop-180)
 document.querySelectorAll('article h1,article h2,article h3').forEach(h=>{h.id=h.textContent.trim();let a=link($('aside'),h.id,'#'+encodeURIComponent(h.id));if(h.tagName=='H3')a.style.paddingLeft='15px'})
+document.querySelectorAll('article h4,article h5,article h6').forEach(h=>{h.id=h.textContent.trim();h.style.scrollMarginTop='90px'})
 if(location.hash)document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
 $('#menu').onclick=()=>nav.classList.toggle('show')
 if(localStorage.theme)document.body.className=localStorage.theme
@@ -29,7 +30,8 @@ el('small',res,hits.length+' 篇匹配'+(window.full?'':' · 正在加载正文'
 for(let {n,u,g,i,pos} of hits.sort((a,b)=>a.rank-b.rank)){
 let a=link(res,n,u);el('small',a,g);if(pos>=0)el('div',a,full[i].slice(Math.max(0,pos-24),pos+55))}
 }
-$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js?v=0.4.1'}search()}
+$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js?v=0.4.2'}search()}
 q.oninput=search
 document.onkeydown=e=>{if(e.key=='/'&&!dlg.open){e.preventDefault();$('#open').click()}}
+
 
