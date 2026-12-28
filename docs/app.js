@@ -10,7 +10,7 @@ const overview=['编年史','总地点词条','总观点词条','总机构与家
 for(let g of new Set([...order,...docs.map(d=>section(d[2])).sort()])){
 let items=docs.filter(d=>section(d[2])===g&&d[1]!='index.html'),group=el('details',nav,'')
 if(g==='导航概览')items=overview.map(name=>items.find(([n])=>n===name)).filter(Boolean)
-const heading=el('summary',group,g.replace('/',' · '));el('b',heading,items.length)
+const heading=el('summary',group,g.replace('人物/',''));el('b',heading,items.length)
 group.open=g==='导航概览'
 for(let [n,u] of items){let a=link(group,n,u);if(location.pathname.endsWith('/'+u)){group.open=true;a.className='active'}}
 }
