@@ -3,8 +3,10 @@ const nav=$('nav'),dlg=$('dialog'),q=$('input'),res=$('#results')
 link(nav,'总目录及使用说明','index.html')
 const section=g=>['概览','导航'].includes(g)?'导航概览':g
 const order=['导航概览','人物/核心人物','人物/其他人物','事件与热梗']
+const overview=['编年史','总地点词条','总观点词条','总机构与家庭词条','总热梗词条','总人物词条','总事件词条']
 for(let g of new Set([...order,...docs.map(d=>section(d[2])).sort()])){
 let items=docs.filter(d=>section(d[2])===g&&d[1]!='index.html'),group=el('details',nav,'')
+if(g==='导航概览')items=overview.map(name=>items.find(([n])=>n===name)).filter(Boolean)
 el('summary',group,g.replace('/',' · ')+'　'+items.length)
 group.open=g==='导航概览'
 for(let [n,u] of items){let a=link(group,n,u);if(location.pathname.endsWith('/'+u)){group.open=true;a.className='active'}}
