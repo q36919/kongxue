@@ -1,3 +1,4 @@
+const shortNames={"567_2026-05-10_【牢A】血肉灵药源自美国集世界百家之短，把小男孩抽成人干，每年都会出现的“圣遗物”源自人血和尸体交易，欧洲人不吃木乃伊的原因是发现里面的欧洲白人不是埃及人.md": "567_2026-05-10.md", "619_2026-08-08_【牢A】结合现实美国拉片吐槽美剧《汉尼拔》（一）：报警器越好代表住宅越高档，实用性反而越不好，重现在美国如何与“怪胎”相处的场景，用尸虫活动来判断死亡时间这本书.md": "619_2026-08-08.md"}
 const homeURL='index.html?v=0.5'
 for(const a of document.querySelectorAll('a[href="index.html"],a[href^="index.html#"]')) a.href=homeURL+a.hash
 if(location.protocol.startsWith('http') && !document.querySelector('.logo i') && location.pathname.endsWith('/index.html') && !location.search) location.replace(homeURL+location.hash)
@@ -39,7 +40,7 @@ document.onkeydown=e=>{if(e.key=='/'&&!dlg.open){e.preventDefault();$('#open').c
 
 
 if(current && recordings[Number(current)-1]){
- const i=Number(current)-1,file=recordings[i],url='transcripts/'+encodeURIComponent(file)
+ const i=Number(current)-1,file=recordings[i],url='transcripts/'+encodeURIComponent(shortNames[file]||file)
  const article=$('article'),side=$('aside')
  article.replaceChildren();side.replaceChildren()
  document.title=file.slice(0,-3)+' · 孔学宇宙 0.5版'
