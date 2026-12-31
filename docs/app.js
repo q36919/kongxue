@@ -24,17 +24,56 @@ if(location.hash)document.getElementById(decodeURIComponent(location.hash.slice(
 $('#menu').onclick=()=>nav.classList.toggle('show')
 if(localStorage.theme)document.body.className=localStorage.theme
 $('#mode').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.className}
-function search(){
-let k=q.value.trim().toLowerCase();res.replaceChildren()
-if(!k){res.textContent='共 '+docs.length+' 篇 · 转录按编号或标题检索，篇内查找请按 Ctrl + F';return}
-let hits=[]
-docs.forEach(([n,u,g,b],i)=>{let pos=window.full?.[i]?.indexOf(k)??-1,rank=n===k?0:n.toLowerCase().includes(k)?1:String(b).toLowerCase().includes(k)?2:3;if(rank<3||pos>=0)hits.push({n,u,g,i,pos,rank})})
-el('small',res,hits.length+' 篇匹配'+(window.full?'':' · 正在加载正文'))
-for(let {n,u,g,i,pos} of hits.sort((a,b)=>a.rank-b.rank)){
-let a=link(res,n,u);el('small',a,g);if(pos>=0)el('div',a,full[i].slice(Math.max(0,pos-24),pos+55))}
+const notes=docs.length-recordings.length
+let worker,rev=0,timer,limit=40,hits,loaded,failed
+q.placeholder='搜索词条、别名和录播全文'
+const info=el('div',dlg,'')
+dlg.insertBefore(info,res)
+info.style='padding:8px 0;color:var(--muted);font-size:14px'
+function renderHits(){
+ const sorted=[...hits.values()].sort((a,b)=>a.rank-b.rank||a.i-b.i)
+ info.textContent=sorted.length+' 篇匹配 · '+(loaded===docs.length?'已查全部 '+loaded+' 篇':'已查正文 '+loaded+' / '+docs.length)+(failed?' · 部分正文加载失败':'')
+ if(failed){const retry=el('button',info,'重试');retry.onclick=()=>{worker?.terminate();worker=null;search()}}
+ res.replaceChildren()
+ for(const {i,snip,match} of sorted.slice(0,limit)){
+  const [n,u,g]=docs[i],a=link(res,n,u)
+  el('small',a,g)
+  if(snip){
+   const box=el('div',a,snip[0]);el('mark',box,match);box.append(snip[1])
+   if(i>=notes)a.href=u+'#find='+encodeURIComponent(match)
+  }
+ }
+ if(sorted.length>limit)el('button',res,'显示更多').onclick=()=>{limit+=40;renderHits()}
 }
-$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();if(!$('#idx')){let s=el('script',document.head,'');s.id='idx';s.onload=search;s.src='search.js?v=0.51'}search()}
+function search(){
+ const k=q.value.trim().toLowerCase(),id=++rev
+ clearTimeout(timer);res.replaceChildren();res.scrollTop=0
+ if(!k){info.textContent=notes+' 篇词条 · '+recordings.length+' 篇录播全文 · 篇内查找 Ctrl + F';return}
+ hits=new Map();limit=40;loaded=failed=0
+ docs.forEach(([n,u,g,b],i)=>{
+  const t=n.toLowerCase(),rank=t===k?0:t.includes(k)?1:String(b).toLowerCase().includes(k)?2:3
+  if(rank<3)hits.set(i,{i,rank})
+ })
+ renderHits()
+ timer=setTimeout(()=>{
+  if(location.protocol==='file:'){if(!window.full){let s=el('script',document.head,'');s.onload=search;s.src='search.js';return}
+   window.full.forEach((t,i)=>{const pos=t.indexOf(k);if(pos>=0)hits.set(i,{i,rank:hits.get(i)?.rank??3,snip:[t.slice(Math.max(0,pos-25),pos),t.slice(pos+k.length,pos+k.length+38)],match:k})})
+   loaded=notes;renderHits();info.append(' · 录播全文请使用在线版');return}
+  if(!worker){
+   worker=new Worker('fulltext.js?v=1')
+   worker.onmessage=({data})=>{
+    if(data.id!==rev)return
+    for(const [i,before,match,after] of data.results)hits.set(i,{i,rank:hits.get(i)?.rank??3,snip:[before,after],match})
+    loaded+=data.count;failed+=data.failed;renderHits()
+   }
+   worker.onerror=()=>{failed++;renderHits()}
+  }
+  worker.postMessage({id,k,notes,total:recordings.length})
+ },250)
+}
+$('#open').onclick=()=>{dlg.showModal();q.focus();q.select();search()}
 q.oninput=search
+dlg.addEventListener('close',()=>{clearTimeout(timer);rev++})
 document.onkeydown=e=>{if(e.key=='/'&&!dlg.open){e.preventDefault();$('#open').click()}}
 
 
@@ -52,7 +91,13 @@ if(current && recordings[Number(current)-1]){
  if(i+1<recordings.length)link(tools,'　下一篇',homeURL+'&read='+(i+2))
  const body=el('div',article,'正在载入转录文字…')
  body.style.cssText='white-space:pre-wrap;margin-top:24px'
- fetch(url).then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{body.textContent=t.replace(/^# [^\n]*\n/,'')}).catch(()=>{body.textContent='请点击上方原始 Markdown 查看全文。'})
+ fetch(url).then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{const text=t.replace(/^# [^\n]*\n/,'')
+ const term=location.hash.startsWith('#find=')?decodeURIComponent(location.hash.slice(6)):''
+ const at=term?text.indexOf(term):-1
+ if(at<0){body.textContent=text;return}
+ body.textContent=text.slice(0,at)
+ const mark=el('mark',body,term);body.append(text.slice(at+term.length))
+ requestAnimationFrame(()=>mark.scrollIntoView({block:'center'}))}).catch(()=>{body.textContent='请点击上方原始 Markdown 查看全文。'})
 }
 
 for(const audio of document.querySelectorAll('.clip audio')){
@@ -60,3 +105,4 @@ for(const audio of document.querySelectorAll('.clip audio')){
  audio.onplay=()=>document.querySelectorAll('audio').forEach(x=>{if(x!==audio)x.pause()})
  audio.ontimeupdate=()=>cues.forEach(x=>x.classList.toggle('lit',audio.currentTime>=+x.dataset.start&&audio.currentTime<+x.dataset.end))
 }
+if(current)window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#find='))location.reload()})
